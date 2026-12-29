@@ -35,3 +35,5 @@ article, .tarjeta { background: white; border-radius: 16px; padding: 20px; box-s
   .acceso, .columnas { grid-template-columns: 1fr; }
   .acceso aside { padding: 28px; }
 }
+nav { display: flex; gap: 8px; margin: 20px 0; }
+select { width: 100%; padding: 12px; border: 1px solid #cbdcdb; border-radius: 10px; font: inherit; background: white; }

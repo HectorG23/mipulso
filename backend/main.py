@@ -6,6 +6,7 @@ from sqlalchemy import ForeignKey, select
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
 import auth
+import medicamentos                         # debajo de "import auth"
 from database import Base, engine, get_db
 from recordatorios import calcular_recordatorios
 
@@ -28,6 +29,7 @@ class CitaNueva(BaseModel):
 Base.metadata.create_all(engine)
 app = FastAPI(title="API de pacientes")
 app.include_router(auth.router)
+app.include_router(medicamentos.router)     # debajo de include_router(auth.router)
 
 
 def respuesta(c: Cita) -> dict:

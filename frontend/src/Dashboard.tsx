@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import type { Usuario } from './App'
 import Marca from './Marca'
+import Medicamentos from './medicamentos'
 
 type Cita = { id: number; especialidad: string; lugar: string; fecha: string; recordatorios: string[] }
 
@@ -10,6 +11,7 @@ const formatear = (f?: string) =>
 export default function Dashboard({ usuario, salir }: { usuario: Usuario; salir: () => void }) {
   const [citas, setCitas] = useState<Cita[]>([])
   const [error, setError] = useState('')
+  const [pestana, setPestana] = useState('citas')
 
   async function api(ruta: string, opciones: RequestInit = {}) {
     const res = await fetch(`/api${ruta}`, {
@@ -73,38 +75,45 @@ export default function Dashboard({ usuario, salir }: { usuario: Usuario; salir:
 
       <main>
         <h1>Hola, {usuario.nombre}</h1>
-        <p className="suave">Este es el resumen de tus citas.</p>
+                <nav>
+          <button className={pestana === 'citas' ? '' : 'secundario'} onClick={() => setPestana('citas')}>Citas</button>
+          <button className={pestana === 'meds' ? '' : 'secundario'} onClick={() => setPestana('meds')}>Medicamentos</button>
+        </nav>
 
-        <section className="resumen">
-          <article className="destacada"><p>Citas pendientes</p><h2>{proximas.length}</h2></article>
-          <article><p>Próxima cita</p><h2>{formatear(proximas[0]?.fecha)}</h2></article>
-          <article><p>Próximo recordatorio</p><h2>{formatear(aviso)}</h2></article>
-        </section>
+        {pestana === 'meds' ? <Medicamentos api={api} /> : (
+          <>
+            <section className="resumen">
+              <article className="destacada"><p>Citas pendientes</p><h2>{proximas.length}</h2></article>
+              <article><p>Próxima cita</p><h2>{formatear(proximas[0]?.fecha)}</h2></article>
+              <article><p>Próximo recordatorio</p><h2>{formatear(aviso)}</h2></article>
+            </section>
 
-        <div className="columnas">
-          <form className="tarjeta" onSubmit={guardar}>
-            <h3>Nueva cita</h3>
-            <label>Especialidad<input name="especialidad" required /></label>
-            <label>Lugar<input name="lugar" required /></label>
-            <label>Fecha y hora<input name="fecha" type="datetime-local" required /></label>
-            {error && <p className="error">{error}</p>}
-            <button>Guardar cita</button>
-          </form>
+            <div className="columnas">
+              <form className="tarjeta" onSubmit={guardar}>
+                <h3>Nueva cita</h3>
+                <label>Especialidad<input name="especialidad" required /></label>
+                <label>Lugar<input name="lugar" required /></label>
+                <label>Fecha y hora<input name="fecha" type="datetime-local" required /></label>
+                {error && <p className="error">{error}</p>}
+                <button>Guardar cita</button>
+              </form>
 
-          <section>
-            <h3>Mis citas</h3>
-            {citas.length === 0 && <p className="suave">Todavía no tienes citas.</p>}
-            {citas.map((c) => (
-              <article className="cita" key={c.id}>
-                <div>
-                  <strong>{c.especialidad}</strong>
-                  <p className="suave">{c.lugar} · {formatear(c.fecha)}</p>
-                </div>
-                <button className="secundario" onClick={() => borrar(c.id)}>Borrar</button>
-              </article>
-            ))}
-          </section>
-        </div>
+              <section>
+                <h3>Mis citas</h3>
+                {citas.length === 0 && <p className="suave">Todavía no tienes citas.</p>}
+                {citas.map((c) => (
+                  <article className="cita" key={c.id}>
+                    <div>
+                      <strong>{c.especialidad}</strong>
+                      <p className="suave">{c.lugar} · {formatear(c.fecha)}</p>
+                    </div>
+                    <button className="secundario" onClick={() => borrar(c.id)}>Borrar</button>
+                  </article>
+                ))}
+              </section>
+            </div>
+          </>
+        )}
       </main>
     </>
   )
