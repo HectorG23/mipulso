@@ -20,6 +20,7 @@ class Medicamento(Base):
     cada_horas: Mapped[int | None]
     inicio: Mapped[datetime]
     fin: Mapped[date | None]
+    foto: Mapped[str | None] = mapped_column(default=None)
 
 
 class Toma(Base):

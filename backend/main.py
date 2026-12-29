@@ -2,11 +2,13 @@ from datetime import datetime
 
 from fastapi import Depends, FastAPI, HTTPException
 from pydantic import BaseModel, Field
-from sqlalchemy import ForeignKey, select
+from sqlalchemy import ForeignKey, inspect, select, text
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
 import auth
+import examenes
 import medicamentos                         # debajo de "import auth"
+import movil
 from database import Base, engine, get_db
 from recordatorios import calcular_recordatorios
 
@@ -27,9 +29,15 @@ class CitaNueva(BaseModel):
 
 
 Base.metadata.create_all(engine)
+if "foto" not in {columna["name"] for columna in inspect(engine).get_columns("medicamentos")}:
+    with engine.begin() as conexion:
+        conexion.execute(text("ALTER TABLE medicamentos ADD COLUMN foto TEXT"))
+
 app = FastAPI(title="API de pacientes")
 app.include_router(auth.router)
 app.include_router(medicamentos.router)     # debajo de include_router(auth.router)
+app.include_router(movil.router)
+app.include_router(examenes.router)
 
 
 def respuesta(c: Cita) -> dict:
